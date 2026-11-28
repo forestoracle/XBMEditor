@@ -1,0 +1,318 @@
+object EditorForm: TEditorForm
+  Left = 160
+  Height = 800
+  Top = 80
+  Width = 1280
+  Caption = 'XBM Layered Editor'
+  ClientHeight = 800
+  ClientWidth = 1280
+  KeyPreview = True
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  OnKeyDown = FormKeyDown
+  Position = poScreenCenter
+  LCLVersion = '4.8.0.0'
+  object pnlTop: TPanel
+    Left = 0
+    Height = 88
+    Top = 0
+    Width = 1280
+    Align = alTop
+    BevelOuter = bvNone
+    ClientHeight = 88
+    ClientWidth = 1280
+    TabOrder = 0
+    object btnDuplicate: TButton
+      Left = 12
+      Height = 25
+      Top = 13
+      Width = 150
+      Caption = 'Дублировать слой'
+      OnClick = btnDuplicateClick
+      TabOrder = 0
+    end
+    object btnDelete: TButton
+      Left = 170
+      Height = 25
+      Top = 13
+      Width = 125
+      Caption = 'Удалить слой'
+      OnClick = btnDeleteClick
+      TabOrder = 1
+    end
+    object btnUp: TButton
+      Left = 303
+      Height = 25
+      Top = 13
+      Width = 75
+      Caption = 'Вверх'
+      OnClick = btnUpClick
+      TabOrder = 2
+    end
+    object btnDown: TButton
+      Left = 386
+      Height = 25
+      Top = 13
+      Width = 75
+      Caption = 'Вниз'
+      OnClick = btnDownClick
+      TabOrder = 3
+    end
+    object btnReset: TButton
+      Left = 469
+      Height = 25
+      Top = 13
+      Width = 90
+      Caption = 'Пример'
+      OnClick = btnResetClick
+      TabOrder = 4
+    end
+    object lblColor: TLabel
+      Left = 577
+      Height = 15
+      Top = 17
+      Width = 65
+      Caption = 'Цвет слоя:'
+    end
+    object cbLayerColor: TColorBox
+      Left = 646
+      Height = 23
+      Top = 13
+      Width = 110
+      OnChange = cbLayerColorChange
+      TabOrder = 5
+    end
+    object chkVisible: TCheckBox
+      Left = 770
+      Height = 19
+      Top = 15
+      Width = 80
+      Caption = 'Виден'
+      OnChange = chkVisibleChange
+      TabOrder = 6
+    end
+    object btnOpenLayer: TButton
+      Left = 12
+      Height = 25
+      Top = 49
+      Width = 110
+      Caption = 'Открыть слой...'
+      OnClick = btnOpenLayerClick
+      TabOrder = 7
+    end
+    object btnSaveLayer: TButton
+      Left = 128
+      Height = 25
+      Top = 49
+      Width = 115
+      Caption = 'Сохранить слой...'
+      OnClick = btnSaveLayerClick
+      TabOrder = 8
+    end
+    object btnExportLayer: TButton
+      Left = 249
+      Height = 25
+      Top = 49
+      Width = 145
+      Caption = 'Экспорт композиции...'
+      OnClick = btnExportLayerClick
+      TabOrder = 9
+    end
+    object btnUndo: TButton
+      Left = 410
+      Height = 25
+      Top = 49
+      Width = 90
+      Caption = 'Отменить'
+      OnClick = btnUndoClick
+      TabOrder = 10
+    end
+    object btnRedo: TButton
+      Left = 506
+      Height = 25
+      Top = 49
+      Width = 90
+      Caption = 'Повторить'
+      OnClick = btnRedoClick
+      TabOrder = 11
+    end
+    object btnClearLayer: TButton
+      Left = 602
+      Height = 25
+      Top = 49
+      Width = 100
+      Caption = 'Очистить слой'
+      OnClick = btnClearLayerClick
+      TabOrder = 12
+    end
+    object btnInvertLayer: TButton
+      Left = 708
+      Height = 25
+      Top = 49
+      Width = 110
+      Caption = 'Инвертировать'
+      OnClick = btnInvertLayerClick
+      TabOrder = 13
+    end
+    object lblCellSize: TLabel
+      Left = 834
+      Height = 15
+      Top = 53
+      Width = 50
+      Caption = 'Клетка:'
+    end
+    object edCellSize: TSpinEdit
+      Left = 894
+      Height = 23
+      Top = 49
+      Width = 52
+      MaxValue = 32
+      MinValue = 4
+      OnChange = edCellSizeChange
+      TabOrder = 14
+      Value = 16
+    end
+    object lblPreviewZoom: TLabel
+      Left = 962
+      Height = 15
+      Top = 53
+      Width = 70
+      Caption = 'Превью:'
+    end
+    object edPreviewZoom: TSpinEdit
+      Left = 1042
+      Height = 23
+      Top = 49
+      Width = 52
+      MaxValue = 16
+      MinValue = 1
+      OnChange = edPreviewZoomChange
+      TabOrder = 15
+      Value = 8
+    end
+    object chkCheckerboard: TCheckBox
+      Left = 1110
+      Height = 19
+      Top = 51
+      Width = 100
+      Caption = 'Шахматка'
+      OnChange = chkCheckerboardChange
+      TabOrder = 16
+    end
+  end
+  object StatusBar: TStatusBar
+    Left = 0
+    Height = 24
+    Top = 776
+    Width = 1280
+    Align = alBottom
+    Panels = <>
+    SimpleText = 'Готово'
+  end
+  object pnlLayers: TPanel
+    Left = 0
+    Height = 688
+    Top = 88
+    Width = 300
+    Align = alLeft
+    BevelOuter = bvNone
+    ClientHeight = 688
+    ClientWidth = 300
+    TabOrder = 1
+    object lblLayers: TLabel
+      Left = 12
+      Height = 15
+      Top = 12
+      Width = 170
+      Caption = 'Слои (снизу → вверх):'
+    end
+    object lbLayers: TListBox
+      Left = 12
+      Height = 642
+      Top = 34
+      Width = 276
+      Anchors = [akLeft, akTop, akRight, akBottom]
+      ItemHeight = 24
+      OnDrawItem = lbLayersDrawItem
+      OnSelectionChange = lbLayersSelectionChange
+      Style = lbOwnerDrawFixed
+      TabOrder = 0
+    end
+  end
+  object pnlPreview: TPanel
+    Left = 920
+    Height = 688
+    Top = 88
+    Width = 360
+    Align = alRight
+    BevelOuter = bvNone
+    ClientHeight = 688
+    ClientWidth = 360
+    TabOrder = 2
+    object lblComposite: TLabel
+      Left = 12
+      Height = 15
+      Top = 12
+      Width = 130
+      Caption = 'Цветная композиция:'
+    end
+    object View: TXBMCompositeView
+      Left = 12
+      Height = 336
+      Top = 32
+      Width = 336
+      Zoom = 8
+    end
+    object lblCompositeSize: TLabel
+      Left = 12
+      Height = 15
+      Top = 374
+      Width = 61
+      Caption = '32 x 32 px'
+    end
+  end
+  object ScrollBox: TScrollBox
+    Left = 300
+    Height = 688
+    Top = 88
+    Width = 620
+    Align = alClient
+    BorderStyle = bsNone
+    ClientHeight = 688
+    ClientWidth = 620
+    TabOrder = 3
+    object PixelGrid: TXBMGrid
+      Left = 12
+      Height = 513
+      Top = 12
+      Width = 513
+      OnGridSizeChange = PixelGridGridSizeChange
+      OnHistoryChange = PixelGridHistoryChange
+      OnMouseLeave = PixelGridMouseLeave
+      OnMouseMove = PixelGridMouseMove
+      OnPixelChange = PixelGridPixelChange
+      TabOrder = 0
+    end
+  end
+  object OpenDialog: TOpenDialog
+    DefaultExt = 'xbm'
+    Filter = 'Файлы XBM (*.xbm)|*.xbm|Все файлы (*.*)|*.*'
+    Title = 'Открыть XBM в активный слой'
+    Left = 48
+    Top = 8
+  end
+  object SaveDialog: TSaveDialog
+    DefaultExt = 'xbm'
+    Filter = 'Файлы XBM (*.xbm)|*.xbm|Все файлы (*.*)|*.*'
+    Title = 'Сохранить слой как XBM'
+    Left = 88
+    Top = 8
+  end
+  object ExportDialog: TSaveDialog
+    DefaultExt = 'png'
+    Filter = 'PNG (*.png)|*.png|BMP (*.bmp)|*.bmp'
+    Title = 'Экспорт цветной композиции'
+    Left = 128
+    Top = 8
+  end
+end

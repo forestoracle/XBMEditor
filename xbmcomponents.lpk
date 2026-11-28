@@ -16,7 +16,7 @@
         <UnitOutputDirectory Value="lib\$(TargetCPU)-$(TargetOS)"/>
       </SearchPaths>
     </CompilerOptions>
-    <Files Count="4">
+    <Files Count="6">
       <Item1>
         <Filename Value="src\xbmimage.pas"/>
         <UnitName Value="XBMImage"/>
@@ -30,10 +30,18 @@
         <UnitName Value="XBMPView"/>
       </Item3>
       <Item4>
+        <Filename Value="src\xbmlayers.pas"/>
+        <UnitName Value="XBMLayers"/>
+      </Item4>
+      <Item5>
+        <Filename Value="src\xbmlayersview.pas"/>
+        <UnitName Value="XBMLayersView"/>
+      </Item5>
+      <Item6>
         <Filename Value="src\xbmcomponents_register.pas"/>
         <HasRegisterProc Value="True"/>
         <UnitName Value="XBMComponents_Register"/>
-      </Item4>
+      </Item6>
     </Files>
     <RequiredPkgs Count="2">
       <Item1>

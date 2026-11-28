@@ -1,0 +1,186 @@
+object LayersForm: TLayersForm
+  Left = 200
+  Height = 680
+  Top = 120
+  Width = 1024
+  Caption = 'XBM Layers Demo (цветная композиция)'
+  ClientHeight = 680
+  ClientWidth = 1024
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  Position = poScreenCenter
+  LCLVersion = '4.8.0.0'
+  object pnlTop: TPanel
+    Left = 0
+    Height = 84
+    Top = 0
+    Width = 1024
+    Align = alTop
+    BevelOuter = bvNone
+    ClientHeight = 84
+    ClientWidth = 1024
+    TabOrder = 0
+    object btnDuplicate: TButton
+      Left = 12
+      Height = 25
+      Top = 13
+      Width = 150
+      Caption = 'Дублировать слой'
+      OnClick = btnDuplicateClick
+      TabOrder = 0
+    end
+    object btnDelete: TButton
+      Left = 170
+      Height = 25
+      Top = 13
+      Width = 120
+      Caption = 'Удалить слой'
+      OnClick = btnDeleteClick
+      TabOrder = 1
+    end
+    object btnUp: TButton
+      Left = 298
+      Height = 25
+      Top = 13
+      Width = 80
+      Caption = 'Вверх'
+      OnClick = btnUpClick
+      TabOrder = 2
+    end
+    object btnDown: TButton
+      Left = 386
+      Height = 25
+      Top = 13
+      Width = 80
+      Caption = 'Вниз'
+      OnClick = btnDownClick
+      TabOrder = 3
+    end
+    object btnReset: TButton
+      Left = 474
+      Height = 25
+      Top = 13
+      Width = 100
+      Caption = 'Пример'
+      OnClick = btnResetClick
+      TabOrder = 4
+    end
+    object lblZoom: TLabel
+      Left = 594
+      Height = 15
+      Top = 17
+      Width = 62
+      Caption = 'Масштаб:'
+    end
+    object edZoom: TSpinEdit
+      Left = 664
+      Height = 23
+      Top = 13
+      Width = 56
+      MaxValue = 16
+      MinValue = 1
+      OnChange = edZoomChange
+      TabOrder = 5
+      Value = 8
+    end
+    object lblColor: TLabel
+      Left = 12
+      Height = 15
+      Top = 51
+      Width = 70
+      Caption = 'Цвет слоя:'
+    end
+    object cbLayerColor: TColorBox
+      Left = 88
+      Height = 23
+      Top = 47
+      Width = 120
+      OnChange = cbLayerColorChange
+      TabOrder = 6
+    end
+    object chkVisible: TCheckBox
+      Left = 224
+      Height = 19
+      Top = 49
+      Width = 80
+      Caption = 'Виден'
+      OnChange = chkVisibleChange
+      TabOrder = 7
+    end
+    object lblBackground: TLabel
+      Left = 320
+      Height = 15
+      Top = 51
+      Width = 70
+      Caption = 'Цвет фона:'
+    end
+    object cbBackground: TColorBox
+      Left = 396
+      Height = 23
+      Top = 47
+      Width = 120
+      OnChange = cbBackgroundChange
+      TabOrder = 8
+    end
+    object chkCheckerboard: TCheckBox
+      Left = 532
+      Height = 19
+      Top = 49
+      Width = 100
+      Caption = 'Шахматка'
+      OnChange = chkCheckerboardChange
+      TabOrder = 9
+    end
+    object lblHint: TLabel
+      Left = 644
+      Height = 15
+      Top = 51
+      Width = 340
+      Caption = 'Снизу вверх: верхний слой перекрывает нижние.'
+    end
+  end
+  object StatusBar: TStatusBar
+    Left = 0
+    Height = 24
+    Top = 656
+    Width = 1024
+    Align = alBottom
+    Panels = <>
+    SimpleText = 'Готово'
+  end
+  object pnlLayers: TPanel
+    Left = 0
+    Height = 572
+    Top = 84
+    Width = 300
+    Align = alLeft
+    BevelOuter = bvNone
+    ClientHeight = 572
+    ClientWidth = 300
+    TabOrder = 1
+    object lblLayers: TLabel
+      Left = 12
+      Height = 15
+      Top = 12
+      Width = 170
+      Caption = 'Слои (снизу → вверх):'
+    end
+    object lbLayers: TListBox
+      Left = 12
+      Height = 526
+      Top = 34
+      Width = 276
+      Anchors = [akLeft, akTop, akRight, akBottom]
+      OnSelectionChange = lbLayersSelectionChange
+      TabOrder = 0
+    end
+  end
+  object View: TXBMCompositeView
+    Left = 300
+    Height = 572
+    Top = 84
+    Width = 724
+    Align = alClient
+    Zoom = 8
+  end
+end

@@ -254,7 +254,7 @@ var
   PreviewControl: TTestPreview;
   Bmp: TBitmap;
   Logger: TEventLogger;
-  Img: TXBMImage;
+  Img, ExtImage: TXBMImage;
   FileName: string;
   Col, Row: Integer;
 
@@ -490,6 +490,21 @@ begin
       PreviewControl.Free;
     end;
     Img.Free;
+
+    ExtImage := TXBMImage.Create(4, 4);
+    Grid.Pixels[0, 0] := True;
+    Check(Grid.CanUndo, 'bind: history before binding');
+    Grid.Image := ExtImage;
+    Check((Grid.Columns = 4) and (Grid.Rows = 4),
+      'bind: grid size from external image');
+    Check(not Grid.CanUndo, 'bind: history cleared');
+    Grid.Pixels[1, 1] := True;
+    Check(ExtImage.Pixels[1, 1], 'bind: grid edits external image');
+    Grid.Image := nil;
+    ExtImage.Free;
+    Check(not Grid.Pixels[0, 0], 'bind: grid detached before image freed');
+    Grid.Pixels[2, 2] := True;
+    Check(Grid.Pixels[2, 2], 'bind: internal image after detach');
   finally
     Form.Free;
   end;

@@ -7,7 +7,7 @@ unit XBMComponents_Register;
 interface
 
 uses
-  Classes, XBMGrid, XBMPView;
+  Classes, XBMGrid, XBMPView, XBMLayersView;
 
 procedure Register;
 
@@ -15,7 +15,7 @@ implementation
 
 procedure Register;
 begin
-  RegisterComponents('XBM', [TXBMGrid, TXBMPreview]);
+  RegisterComponents('XBM', [TXBMGrid, TXBMPreview, TXBMCompositeView]);
 end;
 
 end.

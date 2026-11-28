@@ -40,6 +40,7 @@ type
     FGridColor: TColor;
     FHistoryLock: Integer;
     FImage: TXBMImage;
+    FOwnsImage: Boolean;
     FLastColumns: Integer;
     FLastRows: Integer;
     FOnGridSizeChange: TNotifyEvent;
@@ -68,6 +69,7 @@ type
     procedure SetCellSize(AValue: Integer);
     procedure SetColumns(AValue: Integer);
     procedure SetGridColor(AValue: TColor);
+    procedure SetImage(AValue: TXBMImage);
     procedure SetPixels(ACol, ARow: Integer; AValue: Boolean);
     procedure SetPixelColor(AValue: TColor);
     procedure SetRows(AValue: Integer);
@@ -116,8 +118,11 @@ type
     function CanUndo: Boolean;
     function CanRedo: Boolean;
 
-    { Само изображение; изменение через него тоже перерисовывает сетку. }
-    property Image: TXBMImage read FImage;
+    { Само изображение; изменение через него тоже перерисовывает сетку.
+      Можно присвоить внешнее изображение (например, маску слоя) — сетка
+      НЕ становится его владельцем, но подписывается на изменения.
+      Присвоение nil создаёт новое внутреннее пустое изображение. }
+    property Image: TXBMImage read FImage write SetImage;
 
     { Доступ к пикселю по координатам сетки (столбец, строка). }
     property Pixels[ACol, ARow: Integer]: Boolean read GetPixels write SetPixels;
@@ -191,6 +196,7 @@ begin
   FActiveRow := 0;
 
   FImage := TXBMImage.Create(XBMDefaultWidth, XBMDefaultHeight);
+  FOwnsImage := True;
   FImage.AddChangeHandler(@ImageChanged);
   FLastColumns := FImage.Width;
   FLastRows := FImage.Height;
@@ -214,8 +220,13 @@ end;
 
 destructor TXBMGrid.Destroy;
 begin
-  FImage.RemoveChangeHandler(@ImageChanged);
-  FImage.Free;
+  if FImage <> nil then
+  begin
+    FImage.RemoveChangeHandler(@ImageChanged);
+    if FOwnsImage then
+      FImage.Free;
+    FImage := nil;
+  end;
   FreeHistoryList(FUndoStack);
   FUndoStack.Free;
   FreeHistoryList(FRedoStack);
@@ -804,6 +815,56 @@ begin
   FreeHistoryList(FUndoStack);
   FreeHistoryList(FRedoStack);
   DoHistoryChange;
+end;
+
+procedure TXBMGrid.SetImage(AValue: TXBMImage);
+var
+  OldImage: TXBMImage;
+  OldOwned: Boolean;
+  NewWidth, NewHeight: Integer;
+begin
+  if AValue = FImage then
+    Exit;
+
+  OldImage := FImage;
+  OldOwned := FOwnsImage;
+  if OldImage <> nil then
+    OldImage.RemoveChangeHandler(@ImageChanged);
+
+  if AValue = nil then
+  begin
+    NewWidth := FLastColumns;
+    if NewWidth < 1 then
+      NewWidth := XBMDefaultWidth;
+    NewHeight := FLastRows;
+    if NewHeight < 1 then
+      NewHeight := XBMDefaultHeight;
+    FImage := TXBMImage.Create(NewWidth, NewHeight);
+    FOwnsImage := True;
+  end
+  else
+  begin
+    FImage := AValue;
+    FOwnsImage := False;
+  end;
+
+  if OldOwned and (OldImage <> nil) then
+    OldImage.Free;
+
+  FImage.AddChangeHandler(@ImageChanged);
+  FLastColumns := FImage.Width;
+  FLastRows := FImage.Height;
+  if FActiveCol >= FImage.Width then
+    FActiveCol := FImage.Width - 1;
+  if FActiveRow >= FImage.Height then
+    FActiveRow := FImage.Height - 1;
+  FPainting := False;
+  FStrokeSnapshotTaken := False;
+
+  ClearHistory;
+  UpdateControlSize;
+  Invalidate;
+  DoGridSizeChange;
 end;
 
 procedure TXBMGrid.AssignImage(ASource: TXBMImage);

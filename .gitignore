@@ -4,6 +4,8 @@ packagefiles.xml
 # генерируется Lazarus при сборке пакета
 xbmcomponents.pas
 demo/xbmeditor.res
+demo_layers/xbmlayers_demo.res
+demo_layered_editor/xbmlayered_editor.res
 *.compiled
 *.ppu
 *.o

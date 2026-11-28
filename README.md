@@ -8,6 +8,10 @@
 * отмена и повтор изменений (один шаг на мазок мыши, а также для очистки,
   инверсии, изменения размера и загрузки файла);
 * панель предпросмотра 1:1 `TXBMPreview` (с возможностью увеличения);
+* цветная композиция из монохромных слоёв: `TXBMLayeredImage` и
+  `TXBMCompositeView` (верхний слой перекрывает нижние);
+* слоистый редактор: активная маска редактируется сеткой, цветной результат
+  показывается рядом;
 * горячие клавиши и навигация по сетке с клавиатуры.
 
 Проект проверен на Lazarus 4.8 / FPC 3.2.2 (Windows, win64).
@@ -21,21 +25,35 @@ XBMEditor/
 │   ├── xbmimage.pas            TXBMImage — модель и формат XBM
 │   ├── xbmgrid.pas             TXBMGrid — сетка-редактор
 │   ├── xbmpview.pas            TXBMPreview — предпросмотр
+│   ├── xbmlayers.pas           TXBMLayer/TXBMLayeredImage — слои и композиция
+│   ├── xbmlayersview.pas       TXBMCompositeView — цветной просмотр слоёв
 │   └── xbmcomponents_register.pas  регистрация компонентов
 ├── demo/
-│   ├── xbmeditor.lpi/.lpr      демонстрационный проект
+│   ├── xbmeditor.lpi/.lpr      демонстрационный проект редактора XBM
 │   ├── mainunit.pas/.lfm       редактор: меню, файлы, undo/redo, предпросмотр
 │   └── lib/                    результаты сборки
+├── demo_layers/
+│   ├── xbmlayers_demo.lpi/.lpr демонстрация цветной композиции
+│   ├── layersunit.pas/.lfm     слои, цвета, порядок, видимость, предпросмотр
+│   └── lib/                    результаты сборки
+├── demo_layered_editor/
+│   ├── xbmlayered_editor.lpi/.lpr  слоистый редактор
+│   ├── editorunit.pas/.lfm     маска активного слоя + цветная композиция
+│   └── lib/                    результаты сборки
 └── tests/
-    └── xbmgrid_tests.lpi/.lpr  регрессионный тест (80 проверок)
+    ├── xbmgrid_tests.lpi/.lpr  тест сетки и XBM (86 проверок)
+    └── xbmlayers_tests.lpi/.lpr  тест слоёв и композиции (49 проверок)
 ```
+
+Старые демо `demo/` и `demo_layers/` не изменялись при добавлении слоистого
+редактора — он находится в отдельной папке `demo_layered_editor/`.
 
 ## Установка компонента в Lazarus
 
 1. `Пакет → Открыть файл пакета...` → `xbmcomponents.lpk`.
 2. В окне пакета нажать `Использовать → Установить` и пересобрать IDE.
 3. После перезапуска на палитре появится вкладка **XBM** с компонентами
-   `TXBMGrid` и `TXBMPreview`.
+   `TXBMGrid`, `TXBMPreview` и `TXBMCompositeView`.
 
 Без установки пакета демонстрационный проект не соберётся: главное окно
 использует компоненты из пакета.
@@ -47,6 +65,12 @@ lazbuild --add-package-link C:\projects\dev\FreePascal\XBMEditor\xbmcomponents.l
 lazbuild C:\projects\dev\FreePascal\XBMEditor\xbmcomponents.lpk
 lazbuild C:\projects\dev\FreePascal\XBMEditor\demo\xbmeditor.lpi
 demo\xbmeditor.exe
+
+lazbuild C:\projects\dev\FreePascal\XBMEditor\demo_layers\xbmlayers_demo.lpi
+demo_layers\xbmlayers_demo.exe
+
+lazbuild C:\projects\dev\FreePascal\XBMEditor\demo_layered_editor\xbmlayered_editor.lpi
+demo_layered_editor\xbmlayered_editor.exe
 ```
 
 `--add-package-link` нужен только один раз — он регистрирует пакет в
@@ -54,12 +78,15 @@ demo\xbmeditor.exe
 Обратите внимание: в этой версии lazbuild путь передаётся отдельным
 аргументом, а не через `=`.
 
-Регрессионный тест (создаёт компоненты без окна, рисует их в `TBitmap`,
-имитирует клики, перетаскивание и клавиши):
+Регрессионные тесты (создают компоненты без окна, рисуют их в `TBitmap`,
+имитируют клики, перетаскивание, клавиши и изменения слоёв):
 
 ```bat
 lazbuild C:\projects\dev\FreePascal\XBMEditor\tests\xbmgrid_tests.lpi
 tests\xbmgrid_tests.exe
+
+lazbuild C:\projects\dev\FreePascal\XBMEditor\tests\xbmlayers_tests.lpi
+tests\xbmlayers_tests.exe
 ```
 
 ## Компонент TXBMGrid
@@ -95,9 +122,12 @@ tests\xbmgrid_tests.exe
 * `SetActiveCell(ACol, ARow)` — переместить курсор сетки;
 * `ClearPixels(AValue)`, `Invert`;
 * `Pixels[ACol, ARow]: Boolean` — доступ к пикселю;
-* `Image: TXBMImage` — модель изображения;
+* `Image: TXBMImage` — модель изображения; можно присвоить внешнее
+  изображение (например, маску слоя) — сетка не становится его владельцем
+  и не освобождает; `Image := nil` создаёт новое внутреннее изображение;
 * `LoadFromFile(FileName)`, `SaveToFile(FileName)` — XBM-файлы;
-* `AssignImage(Image)` — заменить изображение (с записью в историю);
+* `AssignImage(Image)` — заменить содержимое текущего изображения
+  (с записью в историю);
 * `Undo`, `Redo`, `ClearHistory`, `CanUndo`, `CanRedo`.
 
 Управление мышью:
@@ -165,7 +195,62 @@ static unsigned char icon_bits[] = {
 Предпросмотр автоматически перерисовывается при любом изменении модели,
 включая отмену/повтор и загрузку файла.
 
-## Демонстрационное окно
+## Слои и цветная композиция
+
+XBM-файл остаётся монохромным, но несколько таких масок можно накладывать
+друг на друга, задав каждому слою свой цвет. Выключенный пиксель слоя
+прозрачен, включённый рисуется цветом слоя; слои выводятся снизу вверх,
+поэтому верхний слой перекрывает нижние. Это даёт цветные пиксель-арт
+изображения при полной совместимости каждой маски с XBM.
+
+Модель (`src/xbmlayers.pas`):
+
+* `TXBMLayer` — слой: `Image: TXBMImage`, `Name`, `Color`, `Visible`,
+  `OffsetX`, `OffsetY`;
+* `TXBMLayeredImage` — холст: `Width`, `Height`, `BackgroundColor`,
+  `Layers`: `TXBMLayers`;
+* методы: `AddLayer`, `DeleteLayer`, `MoveLayer`, `ClearLayers`,
+  `SetSize`, `BeginUpdate`/`EndUpdate` (пакетное изменение),
+  `CompositeColorAt` (цвет верхнего включённого пикселя),
+  `Render` (слои на канву), `RenderToBitmap` (готовый `TBitmap`),
+  `AddChangeHandler`/`RemoveChangeHandler`, `OnChange`;
+* модель не является `TComponent` — владелец создаёт и освобождает её сам.
+
+Компонент `TXBMCompositeView` (`src/xbmlayersview.pas`):
+
+* `LayeredImage` — модель (не освобождается компонентом; перед удалением
+  модели очистите `LayeredImage := nil`);
+* `Zoom` (1..64, по умолчанию 1:1), `Checkerboard`, `CheckerSize`,
+  `BorderColor`, `ShowBorder`, `ImageRect`;
+* автоматически перерисовывается при изменении любого слоя, цвета,
+  видимости или порядка.
+
+Демо `demo_layers/` показывает «смайлик» из пяти слоёв (основа, тень,
+румянец, черты, блики). Можно выбирать слой, менять его цвет и видимость,
+перемещать вверх/вниз, дублировать, менять цвет фона, масштаб и шахматку —
+композиция обновляется сразу.
+
+## Демо слоистого редактора (demo_layered_editor/)
+
+* слева — список слоёв с цветными маркерами; в центре — сетка `TXBMGrid`,
+  редактирующая маску активного слоя; справа — цветная композиция
+  `TXBMCompositeView`;
+* слои: дублировать, удалить, вверх/вниз, сбросить пример, изменить цвет и
+  видимость;
+* рисование маски: ЛКМ/ПКМ и перетаскивание, стрелки/Home/End/Space на
+  клавиатуре; отмена и повтор — для активного слоя;
+* файлы: открыть/сохранить XBM активного слоя, экспорт композиции в PNG/BMP
+  (1:1). При загрузке XBM другого размера предлагается изменить холст и
+  размеры всех слоёв;
+* горячие клавиши: `Ctrl+Z`/`Ctrl+Shift+Z`/`Ctrl+Y` — отмена/повтор,
+  `Ctrl+O`/`Ctrl+S` — открыть/сохранить XBM слоя, `Ctrl+I` — инвертировать
+  слой, `Ctrl+E` — экспорт композиции.
+
+Ограничения: цвета и порядок слоёв не сохраняются в XBM (формат 1-битный);
+история отмены относится к активному слою и очищается при переключении
+слоя. Формат проекта слоёв и независимая история по слоям — в планах.
+
+## Демо редактора XBM (demo/)
 
 * строка параметров: столбцы, строки, масштаб, показ сетки;
 * кнопки: открыть, сохранить, отменить, повторить, очистить, инвертировать;
@@ -179,6 +264,9 @@ static unsigned char icon_bits[] = {
 
 ## Планы развития
 
+* сохранение проекта слоёв (INI/JSON + XBM на каждый слой);
+* экспорт цветной композиции также в XPM;
+* независимая история отмены для каждого слоя;
 * hotspot-координаты (`*_x_hot`, `*_y_hot`) в модели и файлах;
 * подтверждение сохранения при закрытии и пометка «изменён»;
 * drag&drop XBM-файлов, список недавних файлов;
