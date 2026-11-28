@@ -1,0 +1,12 @@
+lib/
+backup/
+packagefiles.xml
+# генерируется Lazarus при сборке пакета
+xbmcomponents.pas
+demo/xbmeditor.res
+*.compiled
+*.ppu
+*.o
+*.a
+*.or
+*.exe
